@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
+<title>
+   수학시간탐험대: 고대 논리의 비밀을 풀어라! (개정판)
+  </title>
+<script src="https://cdn.tailwindcss.com">
+function showAnswer(missionNumber) {
+  try {
+    const reveal = document.getElementById('answer-reveal-' + missionNumber);
+    if (reveal) {
+      if (missionNumber === 2) {
+        reveal.textContent = '정답: 41 (26 + 15)';
+      
+try {
+  const g = document.getElementById('reveal-btn-global');
+  if (g) { g.classList.remove('hidden','opacity-50','cursor-not-allowed'); g.disabled = false; }
+} catch(e) { console.error(e); }
+
+}
+ else if (missionNumber === 5) {
+        if (typeof mission5Answer !== 'undefined' && mission5Answer) {
+          reveal.textContent = '정답: ' + String(mission5Answer).toUpperCase();
+        } else {
+          reveal.textContent = '정답: 암호를 생성한 뒤 다시 시도하세요.';
+        }
+      } else {
+        reveal.textContent = '정답 및 해설은 이 문제의 가이드를 참고하세요.';
+      }
+      reveal.classList.remove('hidden');
+    }
+    const nextBtn = document.getElementById('next-btn-' + missionNumber);
+    if (nextBtn) { nextBtn.disabled = false; nextBtn.classList.remove('opacity-50','cursor-not-allowed'); }
+  } catch(e) { console.error(e); }
+}
+
+function enableReveal(missionNumber) {
+  try {
+    const btn = document.getElementById('reveal-btn-' + missionNumber);
+    if (btn) {
+      btn.classList.remove('hidden','opacity-50','cursor-not-allowed');
+      btn.disabled = false;
+      // Optionally scroll into view for accessibility
+      setTimeout(() => { btn.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 200);
+    }
+  } catch(e) { console.error(e); }
+}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Jua&amp;display=swap" rel="stylesheet"/>
+<style>
+   html { scroll-behavior: smooth; }
+    body { font-family: 'Jua', sans-serif; background-color: #f0f4f8; }
+    .mission-card { background-color: white; border-radius: 20px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05); transition: transform 0.3s; display: none; }
+    .active-mission { display: block; }
+    .input-field { border: 2px solid #cbd5e1; border-radius: 10px; padding: 0.5rem 1rem; text-align: center; font-size: 1.25rem; width: 100%; max-width: 300px; margin: 1rem auto; }
+    .submit-btn { background-color: #4ade80; color: white; font-size: 1.2rem; padding: 0.75rem 2rem; border-radius: 10px; border: none; cursor: pointer; transition: background-color 0.3s, opacity 0.3s; }
+    .submit-btn:hover { background-color: #22c55e; }
+    .hint { background-color: #fefce8; border: 1px solid #facc15; color: #ca8a04; padding: 1rem; border-radius: 10px; margin-top: 1rem; display: none; }
+    .choice-btn { border: 2px solid #e2e8f0; border-radius: 10px; padding: 1rem; margin: 0.5rem; cursor: pointer; transition: all 0.2s; }
+    .choice-btn:hover { border-color: #3b82f6; background-color: #eff6ff; }
+    .nav-btn { background-color: #60a5fa; color: white; padding: 0.5rem 1rem; border-radius: 8px; border: none; cursor: pointer; transition: background-color 0.2s; }
+    .nav-btn:hover { background-color: #3b82f6; }
+    .home-btn { background-color: #f87171; }
+    .home-btn:hover { background-color: #ef4444; }
+    .return-btn { background-color: #22c55e; }
+    .return-btn:hover { background-color: #16a34a; }
+    #message-popup { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 1.5rem 3rem; border-radius: 15px; color: white; font-size: 1.5rem; font-weight: bold; z-index: 100; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+    #message-popup.show { opacity: 1; visibility: visible; }
+    .bg-music { display: none; }
+    details > summary { cursor: pointer; background-color: #eef2ff; padding: 0.5rem 1rem; border-radius: 8px; display: inline-block; margin-bottom: 1rem; }
+    details[open] > summary { margin-bottom: 1rem; }
+    .hidden { display: none; }
+
+    /* --- (개정) 미션1: 네이피어 표 UI --- */
+    .napier-grid { border-collapse: separate; border-spacing: 10px; margin: 0 auto; }
+    .napier-cell { position: relative; width: 90px; height: 90px; background: #ffffff; border-radius: 12px; box-shadow: inset 0 0 0 2px #e5e7eb; }
+    .napier-cell::before { content: ''; position: absolute; right: 10px; bottom: 10px; left: 10px; top: 10px; background: linear-gradient(to bottom right, transparent 49%, #94a3b8 50%, #94a3b8 51%, transparent 52% ); border-radius: 8px; }
+    .napier-top { position: absolute; top: 6px; left: 10px; }
+    .napier-bottom { position: absolute; bottom: 6px; right: 10px; }
+    .napier-select { appearance: none; border: 2px solid #cbd5e1; border-radius: 10px; background: #f8fafc; padding: 4px 8px; font-size: 1.1rem; }
+    .napier-head { font-weight: 700; color: #475569; text-align: center; }
+
+    /* --- 미션 5: 카이사르 암호 도구 스타일 (반전: 바깥=영문, 안쪽=숫자 0~25) --- */
+    .cipher-wheel-item { position: absolute; top: 50%; left: 50%; width: 22px; height: 22px; margin-left: -11px; margin-top: -11px; text-align: center; line-height: 22px; font-size: 14px; font-weight: bold; border-radius: 50%; font-family: 'Noto Sans KR', sans-serif; }
+    .outer-char { background-color: #e5e7eb; color: #374151; }
+    .inner-num { background-color: #fefce8; color: #92400e; }
+    .arrow-item { position: absolute; top: 50%; left: 50%; width: 12px; height: 12px; margin-left: -6px; margin-top: -6px; color: #f59e0b; font-size: 16px; line-height: 12px; }
+
+    /* --- 미션 6: 소마큐브 도구 스타일 (원본 유지) --- */
+    #soma-tool-container { touch-action: none; height: 85vh; height: calc(var(--vh, 1vh) * 85); }
+    @media (min-width: 768px) { #soma-tool-container { height: 80vh; height: calc(var(--vh, 1vh) * 80); } }
+    .soma-all-controls { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; align-items: center; background-color: rgba(255,255,255,0.8); padding: 10px; border-radius: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); pointer-events: auto; }
+    .soma-control-row { display: flex; gap: 8px; align-items: flex-end; }
+    .soma-control-group { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .soma-control-label { font-size: 0.9em; font-weight: 700; color: #4a5568; white-space: nowrap; }
+    .soma-button-pair { display: flex; gap: 8px; }
+    .soma-control-btn { width: 40px; height: 40px; background-color: #fff; border: 2px solid #cbd5e0; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.2em; color: #4a5568; cursor: pointer; user-select: none; transition: all 0.2s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .soma-control-btn:active { transform: scale(0.9); background-color: #e2e8f0; }
+    .soma-separator { width: 2px; height: 40px; background-color: #cbd5e0; margin: 0 5px; align-self: center; }
+    .soma-reset-btn { position: absolute; top: 10px; right: 10px; width: auto; height: 40px; padding: 0 15px; border-radius: 20px; font-size: 1.2em; }
+  
+
+.drop-slot.filled { border-color: #22c55e; background-color: #f0fdf4; }
+.tally-token:active { opacity: 0.7; }
+  
+/* === (추가) 미션 2 정답/빈칸 강조 === */
+#mission-2 .answer-area,
+#mission-2 .drop-slot {
+  background-color: #FEF9C3 !important; /* 연노란색 */
+  border-color: #F59E0B !important;     /* 노랑계열 테두리 */
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25), 0 6px 12px rgba(0,0,0,0.06);
+  position: relative;
+}
+
+
+#mission-2 .drop-slot:hover {
+  filter: brightness(1.02);
+  outline: 3px dashed rgba(245, 158, 11, 0.6);
+  outline-offset: 2px;
+}
+
+#mission-2 .drop-slot.filled {
+  background-color: #FEF9C3 !important; /* 채워져도 연노란색 유지 */
+  border-color: #22c55e !important;     /* 정답 채움 시 테두리만 초록색으로 */
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25), 0 6px 12px rgba(0,0,0,0.06);
+}
+
+#mission-2 .answer-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #FEF9C3;
+  border: 1px solid #F59E0B;
+  color: #92400E;
+  padding: 4px 10px;
+  border-radius: 10px;
+}
+/* Disabled next button visual */
+button[disabled] { pointer-events: none; }
+
+/* 문제 배지 공통 스타일 (문제 3용) */
+.badge-problem { display:inline-flex; align-items:center; font-weight:600; font-size:.75rem; padding:.125rem .5rem; border-radius:9999px; }
+
+/* === Game-like Mission Title === */
+.mission-title {
+  display: inline-block;
+  padding: .5rem 1rem;
+  border-radius: 14px;
+  border: 2px solid #334155;         /* slate-700 */
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%); /* white to slate-100 */
+  box-shadow: 0 6px 0 #94a3b8,       /* slate-400 drop */
+              0 10px 20px rgba(0,0,0,0.08);
+  letter-spacing: .2px;
+}
+.mission-title::after {
+  content: "🎮 MISSION";
+  margin-left: .5rem;
+  font-size: .75rem;
+  padding: 0 .5rem;
+  border-radius: 9999px;
+  background: #e2e8f0;  /* slate-200 */
+  color: #334155;       /* slate-700 */
+  border: 1px solid #cbd5e1;
+}
+</style>
+</head>
+<body class="bg-yellow-50 text-gray-800">
+<!-- Three.js Import Map -->
+<script type="importmap">
+   {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js">
+</script>
+<div class="bg-music" id="background-music-player">
+</div>
+<div id="message-popup">
+</div>
+<div class="container mx-auto p-4 md:p-8 max-w-4xl">
+<header class="text-center mb-8">
+<h1 class="text-4xl md:text-5xl font-bold text-blue-600">
+     수학시간탐험대 🧭
+    </h1>
+<p class="text-xl md:text-2xl text-blue-500 mt-2">
+     고대 논리의 비밀을 풀어라!
+    </p>
+</header>
+<main>
+<!-- 인트로 -->
+<div class="fixed top-2 right-2 z-50 bg-white/80 backdrop-blur px-3 py-1 rounded shadow border text-sm font-semibold" id="global-timer-wrap"><div class="text-2xl font-bold text-red-500 my-2" id="timer">
+</div><button class="ml-2 px-2 py-1 rounded border text-xs hidden opacity-50 cursor-not-allowed" disabled="disabled" id="reveal-btn-global" onclick="showAnswer(currentMission);">정답보기</button></div><section class="mission-card active-mission text-center p-6 sm:p-8" id="intro">
+<img alt="경산수학체험센터 로고" class="mx-auto mb-6 rounded-lg shadow-lg h-auto w-3/4 sm:w-1/2 md:max-w-xs" src="https://i.imgur.com/uXagy3O.png"/>
+<p class="text-lg mb-4 text-left p-4 bg-gray-50 rounded-lg">
+      당신은 수학시간탐험대의 일원으로, 위대한 수학자이자 발명가 '닥터 이스케이프(Dr. Escape)'가 만든 시간여행 프로젝트에 참여한다. 닥터 이스케이프는 '창의', '논리', '창작'을 모두 아우르는 수학탐험의 총책임자이며, 오늘은 그의 조수 '닥터 로지(Dr. Logic)'가 현장 안내를 맡는다.
+     </p>
+<div class="mt-4 border-t pt-4">
+<h2 class="text-xl sm:text-2xl font-bold mb-4">
+       🚨 긴급 호출! 🚨
+      </h2>
+<img alt="닥터 로지" class="mx-auto mb-4 rounded-lg shadow-lg h-auto w-full sm:w-3/4 md:max-w-md" src="https://i.imgur.com/K4vViJz.png"/>
+</div>
+<button class="nav-btn bg-blue-500 hover:bg-blue-600 text-lg px-8 py-3 mt-4" onclick="startMission(1)">
+      미션 시작!
+     </button>
+</section>
+<!-- 미션 1: 네이피어 막대 -->
+<section class="mission-card text-center sm:p-8 p-6" id="mission-1">
+<h2 class="mission-title text-xl mb-3 mb-2 sm:text-2xl text-center font-bold">📜 미션 1: 네이피어 막대 암호 해독</h2>
+<p class="mb-4">
+      고대 사람들은 네이피어 막대를 사용해서 곱셈을 했대! 암호를 풀고 첫 번째 문을 열어보자.
+     </p>
+<details>
+<summary>
+       🤔 어떻게 푸는 걸까? (예시 보기)
+      </summary>
+<div class="bg-gray-50 p-4 rounded-lg">
+<p class="text-lg font-bold">
+        문제 예시: 273 × 14
+       </p>
+<p class="font-semibold mt-2">
+        해결 방법 예시:
+       </p>
+<img alt="네이피어 막대 해결 방법 예시" class="mx-auto my-2 rounded-lg max-w-full h-auto" src="https://i.imgur.com/3Ec9L6a.png"/>
+<p class="font-semibold mt-2">
+        정답 예시:
+       </p>
+<img alt="네이피어 막대 정답 예시" class="mx-auto my-2 rounded-lg max-w-full h-auto" src="https://i.imgur.com/wSSdqRm.png"/>
+</div>
+</details>
+<p class="text-xl font-bold my-4">
+      문제: 356 × 19
+     </p>
+<input class="input-field" id="answer-1" onkeydown="handleEnter(event, 1)" placeholder="6자리 숫자 입력" type="text"/>
+<button class="submit-btn mt-2" id="submit-btn-1" onclick="checkAnswer(1, '516164')">
+      정답 확인
+     </button>
+<div class="hidden mt-3 p-3 rounded border bg-amber-50 text-amber-900 text-sm" id="answer-reveal-1">정답보기: 해설 또는 정답이 여기에 표시됩니다.</div><button class="submit-btn mt-2 hidden opacity-50 cursor-not-allowed" disabled="disabled" id="next-btn-1" onclick="showExplanationPage()">
+      해설 보기 및 다음으로
+     </button><div id="nav-mission-1">
+</div>
+<div class="hint" id="hint-1">
+      💡 힌트: 같은 색깔(대각선)에 있는 수들은 더해야 해!
+     </div>
+<!-- (추가) 네이피어 보조 표 -->
+<div class="mt-8 p-4 rounded-xl bg-amber-50 border border-amber-200">
+<p class="text-lg font-bold text-amber-700 mb-3">
+       네이피어 막대에서 주어진 식에 관한 수를 찾아 입력하세요.
+      </p>
+<div class="overflow-x-auto">
+<table class="napier-grid">
+<thead>
+<tr>
+<th class="napier-head">
+</th>
+<th class="napier-head">
+           3열
+          </th>
+<th class="napier-head">
+           5열
+          </th>
+<th class="napier-head">
+           6열
+          </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="napier-head">
+           1행
+          </td>
+<td class="napier-cell">
+<select aria-label="1×3 십의 자리" class="napier-select napier-top">
+<option>
+             6
+            </option>
+<option>
+             2
+            </option>
+<option>
+             7
+            </option>
+<option>
+             8
+            </option>
+<option>
+             5
+            </option>
+<option>
+             1
+            </option>
+<option>
+             9
+            </option>
+<option>
+             0
+            </option>
+<option>
+             4
+            </option>
+<option>
+             3
+            </option>
+</select>
+<select aria-label="1×3 일의 자리" class="napier-select napier-bottom">
+<option>
+             5
+            </option>
+<option="">
+             3
+             <option>
+              2
+             </option>
+<option>
+              7
+             </option>
+<option>
+              9
+             </option>
+<option>
+              6
+             </option>
+<option>
+              4
+             </option>
+<option>
+              8
+             </option>
+<option>
+              0
+             </option>
+<option>
+              1
+             </option>
+</option="">
+</select>
+</td>
+<td class="napier-cell">
+<select aria-label="1×5 십의 자리" class="napier-select napier-top">
+<option>
+             1
+            </option>
+<option>
+             2
+            </option>
+<option>
+             8
+            </option>
+<option>
+             5
+            </option>
+<option>
+             7
+            </option>
+<option>
+             9
+            </option>
+<option="">
+             0
+             <option>
+              3
+             </option>
+<option>
+              4
+             </option>
+<option>
+              6
+             </option>
+</option="">
+</select>
+<select aria-label="1×5 일의 자리" class="napier-select napier-bottom">
+<option>
+             4
+            </option>
+<option>
+             3
+            </option>
+<option>
+             0
+            </option>
+<option>
+             1
+            </option>
+<option>
+             9
+            </option>
+<option>
+             2
+            </option>
+<option>
+             7
+            </option>
+<option>
+             6
+            </option>
+<option="">
+             5
+             <option>
+              8
+             </option>
+</option="">
+</select>
+</td>
+<td class="napier-cell">
+<select aria-label="1×6 십의 자리" class="napier-select napier-top">
+<option>
+             6
+            </option>
+<option>
+             7
+            </option>
+<option>
+             2
+            </option>
+<option>
+             5
+            </option>
+<option>
+             9
+            </option>
+<option>
+             4
+            </option>
+<option>
+             8
+            </option>
+<option="">
+             0
+             <option>
+              3
+             </option>
+<option>
+              1
+             </option>
+</option="">
+</select>
+<select aria-label="1×6 일의 자리" class="napier-select napier-bottom">
+<option>
+             1
+            </option>
+<option>
+             5
+            </option>
+<option>
+             9
+            </option>
+<option="">
+             6
+             <option>
+              2
+             </option>
+<option>
+              0
+             </option>
+<option>
+              7
+             </option>
+<option>
+              8
+             </option>
+<option>
+              4
+             </option>
+<option>
+              3
+             </option>
+</option="">
+</select>
+</td>
+</tr>
+<tr>
+<td class="napier-head">
+           9행
+          </td>
+<td class="napier-cell">
+<select aria-label="9×3 십의 자리" class="napier-select napier-top">
+<option>
+             4
+            </option>
+<option>
+             9
+            </option>
+<option>
+             8
+            </option>
+<option="">
+             2
+             <option>
+              1
+             </option>
+<option>
+              2
+             </option>
+<option>
+              0
+             </option>
+<option>
+              5
+             </option>
+<option>
+              3
+             </option>
+<option>
+              6
+             </option>
+<option>
+              7
+             </option>
+</option="">
+</select>
+<select aria-label="9×3 일의 자리" class="napier-select napier-bottom">
+<option>
+             4
+            </option>
+<option>
+             2
+            </option>
+<option>
+             6
+            </option>
+<option>
+             9
+            </option>
+<option="">
+             7
+             <option>
+              3
+             </option>
+<option>
+              8
+             </option>
+<option>
+              5
+             </option>
+<option>
+              0
+             </option>
+<option>
+              1
+             </option>
+</option="">
+</select>
+</td>
+<td class="napier-cell">
+<select aria-label="9×5 십의 자리" class="napier-select napier-top">
+<option>
+             5
+            </option>
+<option>
+             6
+            </option>
+<option>
+             0
+            </option>
+<option>
+             7
+            </option>
+<option>
+             1
+            </option>
+<option>
+             2
+            </option>
+<option>
+             8
+            </option>
+<option>
+             3
+            </option>
+<option="">
+             4
+             <option>
+              9
+             </option>
+</option="">
+</select>
+<select aria-label="9×5 일의 자리" class="napier-select napier-bottom">
+<option>
+             2
+            </option>
+<option>
+             6
+            </option>
+<option>
+             7
+            </option>
+<option>
+             3
+            </option>
+<option="">
+             5
+             <option>
+              4
+             </option>
+<option>
+              1
+             </option>
+<option>
+              9
+             </option>
+<option>
+              0
+             </option>
+<option>
+              8
+             </option>
+</option="">
+</select>
+</td>
+<td class="napier-cell">
+<select aria-label="9×6 십의 자리" class="napier-select napier-top">
+<option>
+             1
+            </option>
+<option>
+             3
+            </option>
+<option>
+             2
+            </option>
+<option>
+             4
+            </option>
+<option>
+             0
+            </option>
+<option="">
+             5
+             <option>
+              7
+             </option>
+<option>
+              8
+             </option>
+<option>
+              6
+             </option>
+<option>
+              9
+             </option>
+</option="">
+</select>
+<select aria-label="9×6 일의 자리" class="napier-select napier-bottom">
+<option>
+             7
+            </option>
+<option>
+             9
+            </option>
+<option>
+             2
+            </option>
+<option>
+             5
+            </option>
+<option>
+             3
+            </option>
+<option>
+             8
+            </option>
+<option>
+             4
+            </option>
+<option="">
+             4
+             <option>
+              0
+             </option>
+<option>
+              1
+             </option>
+<option>
+              6
+             </option>
+</option="">
+</select>
+</td>
+</tr>
+</tbody>
+</table>
+<p class="text-sm text-gray-700 mt-2">
+        ＊수를 다 채웠으면, '예시 보기'와 같이 대각선 수를 더하여 해결하세요.
+       </p>
+</div>
+</div>
+</section>
+<!-- 미션 1 해설 -->
+<section class="mission-card text-center p-6 sm:p-8" id="mission-1-explanation">
+<h2 class="text-xl sm:text-2xl font-bold mb-2">
+      📜 미션 1 해설
+     </h2>
+<p class="mb-4">
+      네이피어 막대를 이용한 곱셈 풀이 방법입니다.
+     </p>
+<img alt="미션 1 해설" class="mx-auto my-4 rounded-lg shadow-md max-w-full h-auto" src="https://i.imgur.com/cFPHgG9.png"/>
+<button class="submit-btn mt-4" onclick="goToMission(2)">
+      다음 미션으로
+     </button>
+<div id="nav-mission-1-explanation">
+</div>
+</section>
+<!-- (개정) 미션 2: 산가지 덧셈 168 + 307 = 475 -->
+<section class="mission-card text-center sm:p-8 p-6" id="mission-2">
+<h2 class="mission-title text-xl mb-3 mb-2 sm:text-2xl text-center font-bold">🗺️ 미션 2: 산가지 덧셈 해결하기</h2>
+<p class="mb-4">
+      고대인들은 산가지로 더하기도 했어! 우리도 직접 더해서 정답을 찾아보자.
+     </p>
+<p class="text-lg font-bold mb-2">아래 산가지 표가 도움이 될거야!</p>
+<div class="bg-slate-700 p-3 rounded-lg mb-4 text-center">
+<p class="text-amber-200 font-bold mb-2">
+       보기: 산가지 표 (참고용)
+      </p>
+<img alt="산가지 표 (보기)" class="mx-auto rounded shadow max-w-full h-auto w-full h-auto max-w-md" src="data:image/png;base64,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TERERESpx1BMRERERKnHUExEREREqcdQTERERESpx1BMRERERKnHUExEREREqcdQTERERESpx1BMRERERKnHUExEREREqcdQTERERESpx1BMRERERKnHUExEREREqcdQTERERESpx1BMRERERKnHUExEREREqcdQTERERESpx1BMRERERKnHUExEREREqcdQTERERESpx1BMRERERKnHUExEREREqcdQTERERESpx1BMRERERKnHUExEREREqcdQTERERESpx1BMRERERKnHUExEREREqcdQTERERESpx1BMRERERKnHUExEREREqZeoUBzHQBBG8IOjVxTFwz925sUxBvaBH0SI4qP9EOOzPz8Lwige/BvDCMN/4qj9FA/90KifCRN0TIXh4H4Iw8F/+/B+CoY+B4AoOrkPnmU/vehzL4qHjoEgQhQN/syof/dp3++z7auT/8/h4w6H5+Dwd3PK/5eIiMaD+OGPfpyoK3XGUABx9D4IY/hBov6EL00RgGkMPs/4foygd9MVArCGPw/ikTf5pNI1AU09diDEQNcbTESqAhj64H5w/cHglPR9ZeoCinK0H6Iohusf/dsNTUA9tp/iGHCG9pOmCujasX0J+TPHw96oY87zI4RDIfTrNOr7Hf43CQCWOfgzQRDDH/H9/q77yvUiDOfdL/L/HWevXszh2zeLA9v+/mfb2Kr5A9vOuj9+rYxrC3b/fdsJ8Xc/3Rw41l4+n8V3XiodbQDw3/9zBxv73sC2JPuv351CtaD3369sO/iHX+/13//l21XMT5j991sHHv7+5zv99wDw9o0CXr+U77+P4hh/99MttLrhwM+9CJdmM/jzNysD2/7Hu3t4uOH03xdsFX/z/ZmBn3nvQRO/vNsAetfkv/7ezMB95fZKG//2Ua3//q+/N41iVuu/f7DexU/e2++/pxcncaGYiIi+HgzFEkOxNFHQoKtHYc/1Ixy0gv77Sk4beFD1ggj7zaPPMeah2NIVlHJHYRUADlr+QEODqgCTRWPgZ1pO2P/3P0sorhb0gUYdx4tQaw/uJ3oxGIqJiGgkhmKJofirUy3oqOSPgmccA4+3nMT0zn0eRQAXZiyox3rwau0A2yk7Z5KKoZiIiEaaLulYnLQGtn2y2kbbeYF1My/A+WlroGzADyJ8uNweKDGaKupYmhrcV3dXO2g5L74FlIieDUMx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QzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxERER0e9gbsLAS+ey/deNRRsKk1Vi8asjIiKiL61gq5gs6pgqyVclr0ERwz91tlyZs/Hdl0v919s3itDVM/5Hn2EMxURENJKpCxSz2sBL5V0DAoBtKshaRy9TF0h7FLqxmMXv3yjiO7dK+M6tEl6/lIOpp32vUJLw8kZERCNdX8zir783PfCqFvThH0sdXRN4+0YRf/xaGX/6egV/+noFt5ayMLR0B8CCrWGqpGO6bGC6bGAir0NlqyklCEMxERHRF6AoAhN5HVMlo/8qZDXWkhIlHE9hIiKiL0AAUBUBVRHQVPlSBADBVlGiJGMoJiIiIqLUYygmIiIiotRjKCYiIiKi1GMoJiIiIqLUYygmIiIiotRjKCYiIiKi1GMoJiIioi8tiCKE0dF7IQR0LoFICcKjlYiIiL60IIgRxXH/vRCApnL5a0oOhmIiIiL60uIYwFEmBnqr/xElBUMxEREREaUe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5DyKYmwd+NiqPd95ig1N4Na5LMb/DALCGGi0AzzecoY/ei7OTVmYyCfnPHq02UXHfb7n0WRRx2J1/Bc0QW+u7419D7uNL3cvymdUXJkb/wGX6F03dus+1vef73WDjjz3UPxHr5QSs2JOqxvi/31/HxvP+QDk7BOjcZ7i0ThP8WicfeKkXEbF33x/GooY/1jsBxFWtl385L394Y+eC85TfBLnKR5vnH3i68fyCSIiIiJKPYZiIiIiIko9hmIiIiIiSr3nXlOcs9TEzMkbxTEanRBB+Fx3CUxdQT4z/nWzOKxvcyM43vMd8HGoktcSUQ8ZAwiC6GtZua1gqzC0hJxDUYx6J0D4NRwuhiZQsMd/4BSOrVLWfc7nkSKASj4ZA5sP525udp//OYTeACtTT8h59DXdiyxDQS4BYzjQ2ycdJ/rSg3h1TaCYoOtG14ue+4BLOvLcQzERERER0bhLxmMzEREREdFzxFBMRERERKnHUExEREREqcdQTERERESpx1BMRERERKnHUExEREREqcdQTERERESpx1BMRERERKnHUExEREREqcdQTERERESpx1BMRERERKnHUExEREREqcdQTERERESpx1BMRERERKnHUExEREREqcdQTERERESpx1BMRERERKnHUExEREREqcdQTERERESpx1BMRERERKnHUExEREREqcdQTERERESpx1BMRERERKnHUExEREREqcdQTERERESpx1BMRERERKnHUExEREREqcdQTERERESpJ374ox/HwxtfNNtUcHk2g/mqiYNWgLtrHdRawfCP9RmawPyEiTev5Ic/wm7Dx8fLLew2Tv/9cTaR13BuysJsxUDGVPvbXT/Cu/eb2Kp5CKOBXwEACABTJR2vXcojnzn6PRz+7oMmtg5G/+64UxWgmNVwcSaD89PWwGe7dQ9PdlxsHnjouKP/uIKt4vJcBhdnMsMf4f7TDh5uOmh1w+GPEqmc03B90cb8hIntuodf3W3A9U+e8pahYGnSxCsXcsMfYePAwydP2thvJu8cUhVgqmTgzct5WMZntwH88m4Da7vu8GZMFnW8ejGHUlYb2B6EMd590MTmvgc/PLlPx52qABMFHRemLSxODp5Hew0f63sutmoemp0Qw39eKavi2mIWi1Vz8AMAd560sbzlnHr+jauZso7LczZmysbwR6f6yXv7aHSOrhWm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o/Ng+Ds3NIHpsoHJot67nsRwvAi5jIq4t0LZxr6Hg2aQmJ654xQBFLMqri9mAQCPN7vYaxz1Mp1GVWTv5PyEiWJWrljXdiIYmhxg5/oxdhs+1ndduAk6jxQhGx0WqgYKtg4hZNlW3OtdQq8X7vA8ON4CLoS85yxOmijndGiqLKtA7x4V9O9FDjqufDgfB5oKXJzJyPnuVfkwGMWyBjpjqGh2Qqzvudhv+iO/S1MX/QcBUxfwAvlgYZsK4lig1vbxdFfO8JKEHoM0GdtQbOqy1i2KY3h+/LkXJF0TyFmqrCvu9f8GYdwvsUhCC/EhpTc7xHCt32nC3vr0wyFOVWT9sGUcLdARxfIG1u6GGJOeqt+JockBIGYvuB3yfDnXquuffoE93L+2pQwMoHqW300iS5ezKoSx/BuHQw56AVA/tsjHIT+M0XXD3oPHwK8kiqkLZHrHy+GI8CiO4XryfHB7N/lRVEXWl2bMwfPI9WK0nMEgnSSH9da2Ofidu37U3yen3bAVIUONbaoDA6jcXsmEl7BBzccd7herP4uCHLj7LAQA7bR7kRuik+DzSNcA21BhHr+fRLKmVtYSD//GkZH3ot7DlBz4OfwbL56qyGunZSjQNfldxnGMIJJ1+YezcJxGObxuHBt8GMcxXF9eNziP/Hga21BMRERERPR1SfRAOyIiIiKirwJDMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpR5DMRERERGlHkMxEREREaUeQzERERERpd7/D/aKbZUE5QamAAAAAElFTkSuQmCC"/>
+</div>
+<div class="mb-4">
+<p class="text-lg font-bold mb-2">
+       식:
+      </p>
+<div class="flex items-center justify-center gap-4 w-full max-w-3xl mx-auto">
+<div class="flex items-center gap-2">
+<div aria-label="20 (십의 자리 2개)" class="p-1"><svg aria-hidden="true" class="mx-auto block" height="72" viewbox="0 0 100 100" width="72">
+<rect fill="#ffffff" height="90" rx="8" ry="8" stroke="#94a3b8" stroke-width="3" width="90" x="5" y="5"></rect>
+<rect fill="#d6caa2" height="6" width="60" x="20" y="35"></rect>
+<rect fill="#d6caa2" height="6" width="60" x="20" y="55"></rect>
+</svg></div>
+<div aria-label="6 (일의 자리 6개)" class="p-1"><svg aria-hidden="true" class="mx-auto block" height="72" viewbox="0 0 100 100" width="72">
+<rect fill="#ffffff" height="90" rx="8" ry="8" stroke="#94a3b8" stroke-width="3" width="90" x="5" y="5"></rect><rect fill="#d6caa2" height="6" width="60" x="20" y="25"></rect><rect fill="#d6caa2" height="44" width="6" x="50" y="31"></rect>
+</svg></div>
+</div>
+<div class="text-4xl font-bold text-gray-600">+</div>
+<div class="flex items-center gap-2">
+<div aria-label="10 (십의 자리 1개)" class="p-1"><svg aria-hidden="true" class="mx-auto block" height="72" viewbox="0 0 100 100" width="72">
+<rect fill="#ffffff" height="90" rx="8" ry="8" stroke="#94a3b8" stroke-width="3" width="90" x="5" y="5"></rect>
+<rect fill="#d6caa2" height="6" width="60" x="20" y="45"></rect>
+</svg></div>
+<div aria-label="5 (일의 자리 5개)" class="p-1"><svg aria-hidden="true" class="mx-auto block" height="72" viewbox="0 0 100 100" width="72">
+<rect fill="#ffffff" height="90" rx="8" ry="8" stroke="#94a3b8" stroke-width="3" width="90" x="5" y="5"></rect>
+<rect fill="#d6caa2" height="50" width="6" x="20" y="25"></rect>
+<rect fill="#d6caa2" height="50" width="6" x="32" y="25"></rect>
+<rect fill="#d6caa2" height="50" width="6" x="44" y="25"></rect>
+<rect fill="#d6caa2" height="50" width="6" x="56" y="25"></rect>
+<rect fill="#d6caa2" height="50" width="6" x="68" y="25"></rect>
+</svg></div>
+</div>
+</div>
+</div>
+<hr class="my-4 border-gray-300"/>
+<p class="text-lg answer-heading mb-2 text-center font-bold">
+      정답:
+     </p>
+<div class="flex justify-center items-center gap-6 mb-2">
+<div class="drop-slot w-24 h-24 rounded-lg border-2 border-dashed border-gray-400 bg-white flex items-center justify-center" data-accept="tally">
+       빈 칸
+      </div>
+<div class="drop-slot w-24 h-24 rounded-lg border-2 border-dashed border-gray-400 bg-white flex items-center justify-center" data-accept="tally">
+       빈 칸
+      </div>
+</div>
+<p class="text-sm text-gray-600 text-center mb-1">
+      아래 보기에서 산가지 모양을 끌어서 빈 칸에 놓으세요.
+     </p>
+<div class="grid grid-cols-4 gap-4 justify-items-center mx-auto w-full max-w-3xl" id="palette-wrap">
+</div>
+<div class="hidden mt-3 p-3 rounded border bg-amber-50 text-amber-900 text-sm" id="answer-reveal-2">정답보기: 해설 또는 정답이 여기에 표시됩니다.</div><button class="submit-btn mt-4 hidden opacity-50 cursor-not-allowed" disabled="disabled" id="next-btn-2" onclick="goToMission(3)">
+      다음 미션으로
+     </button><div id="nav-mission-2">
+</div>
+</section>
+<!-- (원본) 미션 3: 한붓그리기 -->
+<section class="mission-card text-center sm:p-8 p-6" id="mission-3">
+<h2 class="mission-title text-xl mb-3 text-center mb-2 sm:text-2xl font-bold">🖊️ 미션 3: 한붓그리기</h2>
+<p class="mb-4">
+      한붓그리기가 안되는 그림을 찾아야 해.
+     </p>
+<img alt="한붓그리기 설명" class="mx-auto mb-4 rounded-lg border" src="https://i.imgur.com/VRzCkja.png"/>
+<p class="text-md font-semibold text-gray-700 text-center mb-2">
+      한 번 지나간 선분은 지나가지 않고 모든 선분을 이어봐!
+     </p>
+<div class="grid grid-cols-2 gap-4">
+<div class="choice-btn" onclick="checkAnswer(3, 'B', 'A')">
+<img alt="보기 A" src="https://i.imgur.com/oGD4KB4.png"/>
+</div>
+<div class="choice-btn" onclick="checkAnswer(3, 'B', 'B')">
+<img alt="보기 B" src="https://i.imgur.com/JHpe1hX.png"/>
+</div>
+<div class="choice-btn" onclick="checkAnswer(3, 'B', 'C')">
+<img alt="보기 C" src="https://i.imgur.com/xmxJRJw.png"/>
+</div>
+<div class="choice-btn" onclick="checkAnswer(3, 'B', 'D')">
+<img alt="보기 D" src="https://i.imgur.com/4GUn85w.png"/>
+</div>
+</div>
+<div class="hidden mt-3 p-3 rounded border bg-amber-50 text-amber-900 text-sm" id="answer-reveal-3">정답보기: 해설 또는 정답이 여기에 표시됩니다.</div><button class="submit-btn mt-4 hidden opacity-50 cursor-not-allowed" disabled="disabled" id="next-btn-3" onclick="goToMission(4)">
+      다음 미션으로
+     </button><div id="nav-mission-3">
+</div>
+<div class="hint" id="hint-3">
+      💡 힌트: 한붓그리기가 가능하려면 홀수점(선이 홀수 개 만나는 점)의 개수가 0개 또는 2개여야 해!
+     </div>
+</section>
+<!-- 미션 4: 마방진 (원본 유지) -->
+<section class="mission-card text-center sm:p-8 p-6" id="mission-4">
+<h2 class="mission-title text-xl mb-3 mb-2 sm:text-2xl text-center font-bold">🔢 미션 4: 마방진 규칙 복원</h2>
+<p class="mb-4">
+      숫자가 겹치거나 가로, 세로, 대각선 줄의 합이 다르면 고대의 질서가 깨져버려! 규칙을 잘 찾아 퍼즐을 완성해 줘.
+     </p>
+<img alt="마방진 문제" class="mx-auto mb-4" src="https://i.imgur.com/42aWQBS.png"/>
+<p class="text-lg font-bold mb-4">
+      3번째 줄의 ?에 들어갈 숫자 2개를 차례대로 입력해 봐!
+     </p>
+<input class="input-field" id="answer-4" onkeydown="handleEnter(event, 4)" placeholder="숫자 2개 입력" type="text"/>
+<button class="submit-btn mt-2" id="submit-btn-4" onclick="checkAnswer(4, '48')">
+      정답 확인
+     </button>
+<div class="hidden mt-3 p-3 rounded border bg-amber-50 text-amber-900 text-sm" id="answer-reveal-4">정답보기: 해설 또는 정답이 여기에 표시됩니다.</div><button class="submit-btn mt-4 hidden opacity-50 cursor-not-allowed" disabled="disabled" id="next-btn-4" onclick="goToMission(5)">
+      다음 미션으로
+     </button><div id="nav-mission-4">
+</div>
+<div class="hint" id="hint-4">
+      💡 힌트: 마방진의 가로, 세로, 대각선의 합은 모두 15가 되어야 해!
+     </div>
+</section>
+<!-- (개정) 미션 5: 카이사르 암호 (숫자-영문 휠 반전) -->
+<section class="mission-card text-center sm:p-8 p-6" id="mission-5">
+<h2 class="mission-title text-xl mb-3 mb-2 sm:text-2xl text-center font-bold">🔒 미션 5: 암호 이야기 해석</h2>
+<p class="mb-4">
+      고대인들은 카이사르 암호로 비밀을 숨겼대!
+      <span class="font-bold">
+       이번에는 바깥 고리는 영문, 안쪽 고리는 숫자(0~25)
+      </span>
+      야. 숫자↔영문을 맞물리게 돌려서 해독해 보자.
+     </p>
+<div class="bg-blue-100 p-4 rounded-lg text-center mb-6">
+<p class="text-lg">
+       주어진 암호문(숫자 나열)과 비밀 키는 다음과 같아.
+      </p>
+<p class="text-3xl font-bold my-1 text-blue-800 tracking-widest" id="mission-5-problem">
+</p>
+<p class="text-xl font-bold my-1 text-red-500" id="mission-5-key">
+</p>
+<p class="text-md mt-2">
+       아래 암호 도구를 사용해서 원래
+       <span class="font-bold">
+        영문 단어
+       </span>
+       를 찾아봐!
+      </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center border-t pt-6">
+<div class="flex flex-col items-center justify-center p-2 bg-yellow-100 rounded-lg">
+<div class="relative w-60 h-60 sm:w-72 sm:h-72" id="cipher-wheel-container">
+<div class="absolute w-full h-full" id="outer-wheel">
+</div>
+<div class="absolute w-2/3 h-2/3 top-1/2 left-1/2 transition-transform duration-500 ease-in-out" id="inner-wheel">
+</div>
+<div class="absolute w-full h-full top-1/2 left-1/2 transition-transform duration-500 ease-in-out" id="arrow-wheel">
+</div>
+</div>
+</div>
+<div class="flex flex-col space-y-4 justify-center">
+<div>
+<label class="block text-lg font-bold text-gray-700 mb-2" for="shiftKey">
+         비밀 키 (0~25) 🔑
+        </label>
+<p class="text-gray-600 mb-2 text-sm">
+         작은 숫자 원판을 비밀 키만큼 돌려보세요!
+        </p>
+<div class="flex items-center space-x-3">
+<input class="w-full h-3 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-yellow-500" id="shiftKey" max="25" min="0" type="range" value="0"/>
+<span class="text-2xl font-bold text-yellow-600 w-12 text-center" id="shiftValue">
+          0
+         </span>
+</div>
+</div>
+<div class="bg-gray-100 p-3 rounded-lg">
+<h3 class="font-bold text-gray-700 mb-1">
+         💡 예시
+        </h3>
+<p class="text-gray-600 text-sm">
+<span class="font-semibold">
+          비밀 키
+         </span>
+<span class="text-red-500 font-bold">
+          3
+         </span>
+         +
+         <span class="font-semibold">
+          암호문
+         </span>
+<span class="text-blue-500 font-bold">
+          15 0 22 19
+         </span>
+         →
+         <span class="font-semibold">
+          정답
+         </span>
+<span class="text-green-600 font-bold">
+          M A T H
+         </span>
+</p>
+</div>
+</div>
+</div>
+<input class="input-field" id="answer-5" oninput="this.value = this.value.replace(/[^A-Za-z]/g, '')" onkeydown="handleEnter(event, 5)" placeholder="해독한 단어 입력 (영문)" type="text"/>
+<button class="submit-btn mt-2" id="submit-btn-5" onclick="checkAnswer(5)">
+      정답 확인
+     </button>
+<div class="hidden mt-3 p-3 rounded border bg-amber-50 text-amber-900 text-sm" id="answer-reveal-5">정답보기: 해설 또는 정답이 여기에 표시됩니다.</div><button class="submit-btn mt-4 hidden opacity-50 cursor-not-allowed" disabled="disabled" id="next-btn-5" onclick="goToMission(6)">
+      다음 미션으로
+     </button><div id="nav-mission-5">
+</div>
+<div class="hint" id="hint-5">
+      💡 힌트: 바깥 영문 고리의 글자와 안쪽 숫자(0~25)를 같은 화살표에 맞추고, 제시된 키만큼 숫자 고리를 돌려 대응되는 영문을 읽어요.
+     </div>
+</section>
+<!-- 미션 6: 소마큐브 (원본 유지) -->
+<section class="mission-card text-center sm:p-8 p-6" id="mission-6">
+<h2 class="mission-title text-xl mb-3 mb-2 sm:text-2xl text-center font-bold">🧩 미션 6: 소마큐브 해결하기</h2>
+<p class="mb-4">
+      아래 도구로 조각들을 움직여보고, 문제를 해결해 보세요!
+     </p>
+<button class="submit-btn my-4" onclick="goToMission('soma-tool')">
+      소마큐브 조작하기 🎲
+     </button>
+<p class="text-lg font-bold mb-4">
+      오른쪽 모양을 만들었을 때, 2층에 있는 주황색 큐브의 개수는?
+     </p>
+<img alt="소마큐브 해설" class="mx-auto mb-4 rounded-lg shadow-md w-full max-w-md h-auto" src="https://i.imgur.com/gTpiCg1.png"/>
+<input class="input-field" id="answer-6" onkeydown="handleEnter(event, 6)" placeholder="숫자만 입력" type="text"/>
+<button class="submit-btn mt-2" id="submit-btn-6" onclick="checkAnswer(6, '0')">
+      정답 확인
+     </button>
+<div class="hidden mt-3 p-3 rounded border bg-amber-50 text-amber-900 text-sm" id="answer-reveal-6">정답보기: 해설 또는 정답이 여기에 표시됩니다.</div><button class="submit-btn mt-4 hidden opacity-50 cursor-not-allowed" disabled="disabled" id="next-btn-6" onclick="goToMission(7)">
+      탈출 성공 확인하기!
+     </button><div id="nav-mission-6">
+</div>
+<div class="hint" id="hint-6">
+      💡 힌트: 주황색 큐브는 L자 모양이야. 2층에 들어갈 공간이 있을까?
+     </div>
+</section>
+<!-- 소마큐브 조작 도구 화면 (원본 유지) -->
+<section class="mission-card text-center p-6 sm:p-8" id="mission-soma-tool">
+<h2 class="text-xl sm:text-2xl font-bold mb-2">
+      🎨 소마큐브 조작하기
+     </h2>
+<p class="mb-4">
+      조각들을 직접 움직이고 회전시키면서 모양을 탐색해 보세요!
+     </p>
+<img alt="소마큐브 문제 예시" class="mx-auto mb-4 rounded-lg shadow-md w-full max-w-md h-auto" src="https://i.imgur.com/DyiqzE4.png"/>
+<div class="relative w-full rounded-lg my-4 bg-gray-200 overflow-hidden" id="soma-tool-container">
+</div>
+<button class="submit-btn mt-4" onclick="goToMission(6)">
+      미션6으로 돌아가기
+     </button>
+</section>
+<!-- 탈출 성공 -->
+<section class="mission-card text-center p-6 sm:p-8" id="outro">
+<img alt="탈출 성공" class="mx-auto w-auto h-auto max-w-full mb-4" src="https://i.imgur.com/SVr2FCi.png"/>
+<h2 class="text-2xl sm:text-3xl font-bold text-yellow-500 mb-4">
+      🎉 탈출 성공! 🎉
+     </h2>
+<p class="text-lg mb-4">
+      "잘했어, 탐험대! 수학은 계산만이 아니라 세상을 이해하고 함께 살아가는 지혜야. 오늘 너희가 보여준 논리, 그것이 바로 수학의 진짜 힘이야!"
+     </p>
+<p class="text-md text-gray-600">
+      밝은 빛 속에서 탐험대는 환한 웃음으로 현재로 돌아왔습니다.
+     </p>
+<button class="nav-btn bg-blue-500 hover:bg-blue-600 text-lg px-8 py-3 mt-4" onclick="restartGame()">
+      다시하기
+     </button>
+<div id="nav-outro">
+</div>
+</section>
+</main>
+</div>
+<!-- YouTube IFrame API 스크립트 -->
+<script src="https://www.youtube.com/iframe_api">
+</script>
+<script>
+   let highestMissionUnlocked = 0;
+    let currentMission = 0;
+    let isChecking = false; // 중복 실행 방지 플래그
+    let timerInterval;
+    let musicPlayer; // 유튜브 플레이어 객체
+    let somaToolInitialized = false; // 소마큐브 도구 초기화 플래그
+
+    // --- 미션 5 관련 변수 (개정) ---
+    let mission5Answer = '';
+    const wordList = [
+      'FOUR','FIVE','CODE','GAME','TIME','MATH','QUIZ','PLAY',
+      'APPLE','BRAIN','CHAIR','DREAM','EARTH','FRUIT','GHOST',
+      'HEART','IDEAS','JOKER','KOREA','LOGIC','MONEY','NIGHT'
+    ];
+
+    function onYouTubeIframeAPIReady() {
+      musicPlayer = new YT.Player('background-music-player', {
+        height: '0', width: '0', videoId: 'ItIst1ZgzK4',
+        playerVars: { autoplay: 0, controls: 0, loop: 1, start: 308, playlist: 'ItIst1ZgzK4' }
+      });
+    }
+
+    function handleEnter(event, missionNumber) {
+      if (event.key === 'Enter') {
+        const button = document.getElementById('submit-btn-' + missionNumber);
+        if (button) button.click();
+      }
+    }
+
+    function showMessage(text, isCorrect) {
+      const popup = document.getElementById('message-popup');
+      popup.textContent = text;
+      popup.style.backgroundColor = isCorrect ? '#4ade80' : '#f87171';
+      popup.classList.add('show');
+      try {
+        if (isCorrect && typeof currentMission !== 'undefined') {
+          const nb = document.getElementById('next-btn-' + currentMission);
+          if (nb) { nb.disabled = false; nb.classList.remove('opacity-50','cursor-not-allowed','hidden'); }
+        }
+      } catch(e) { console.error(e); }
+    
+      setTimeout(() => popup.classList.remove('show'), 1500);
+    }
+
+    function startTimer() {
+      let timeLeft = 300; // 5분
+      const timerElement = document.getElementById('timer');
+      timerInterval = setInterval(() => {
+        const minutes = Math.floor(timeLeft / 60);
+        let seconds = timeLeft % 60; seconds = seconds < 10 ? '0' + seconds : seconds;
+        if (timerElement) timerElement.textContent = `남은 시간: ${minutes}:${seconds}`;
+        timeLeft--;
+        if (timeLeft < 0) { stopTimer(); showMessage('시간 초과!', false); setTimeout(function(){ enableReveal(currentMission); }, 500); }
+      }, 1000);
+    }
+
+    function stopTimer() { clearInterval(timerInterval); }
+    function showExplanationPage() { goToMission('1-explanation'); }
+
+    function startMission(missionNumber) {
+      goToMission(missionNumber);
+      if (typeof missionNumber === 'number' && missionNumber >= 1 && missionNumber <= 6) { stopTimer(); startTimer();
+        if (musicPlayer && typeof musicPlayer.playVideo === 'function') musicPlayer.playVideo();
+      }
+    }
+
+    // (개정) 숫자-영문 반전 카이사르: 문제 생성
+    function generateCaesarProblem() {
+      const plainText = wordList[Math.floor(Math.random() * wordList.length)];
+      mission5Answer = plainText;
+      const shift = Math.floor(Math.random() * 26); // 0~25
+      // 바깥: 영문(A=0..25), 안쪽: 숫자(0..25)
+      // 암호문은 숫자 나열: cipher = (index(letter) + shift) mod 26
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      const nums = [];
+      for (let i = 0; i < plainText.length; i++) {
+        const idx = alphabet.indexOf(plainText[i]);
+        const enc = (idx + shift) % 26;
+        nums.push(enc);
+      }
+      document.getElementById('mission-5-problem').textContent = nums.join(' ');
+      document.getElementById('mission-5-key').textContent = `(비밀 키: ${shift})`;
+      document.getElementById('answer-5').placeholder = `해독한 ${plainText.length}글자 단어 입력`;
+    }
+
+    function goToMission(missionNumber) {
+      window.scrollTo(0, 0);
+      currentMission = missionNumber;
+      document.querySelectorAll('.mission-card').forEach(s => s.classList.remove('active-mission'));
+      let targetId, navId;
+      if (missionNumber === 7) { targetId = 'outro'; navId = 'nav-outro'; }
+      else if (missionNumber === 'soma-tool') { targetId = 'mission-soma-tool'; navId = 'nav-mission-soma-tool'; }
+      else { targetId = 'mission-' + missionNumber; navId = 'nav-' + targetId; }
+      const targetMission = document.getElementById(targetId);
+      if (targetMission) { targetMission.classList.add('active-mission'); updateNavigation(navId, highestMissionUnlocked); }
+      /*__PATCH_GO_TO_TIMER__*/
+      if (typeof missionNumber === 'number' && missionNumber >= 1 && missionNumber <= 6) { try { stopTimer(); } catch(e){} startTimer(); }
+      try { const g=document.getElementById('reveal-btn-global'); if (g) { g.classList.add('hidden','opacity-50','cursor-not-allowed'); g.disabled = true; } } catch(e){}
+      if (missionNumber === 5) {
+        const shiftKey = document.getElementById('shiftKey');
+        const shiftValue = document.getElementById('shiftValue');
+        if (shiftKey) shiftKey.value = 0; if (shiftValue) shiftValue.textContent = '0';
+        generateCaesarProblem();
+        setTimeout(initializeCaesarTool, 100);
+      } else if (missionNumber === 'soma-tool') {
+        setTimeout(initializeSomaTool, 100);
+      }
+    }
+
+    function updateNavigation(targetNavContainerId, completedMissionNumber) {
+      const navContainer = document.getElementById(targetNavContainerId);
+      if (!navContainer) return;
+      navContainer.innerHTML = '';
+      navContainer.className = 'mt-6 pt-4 border-t flex flex-col items-center gap-2';
+      const row1 = document.createElement('div'); row1.className = 'flex justify-center gap-2 flex-wrap';
+      const row2 = document.createElement('div'); row2.className = 'flex justify-center gap-2 flex-wrap';
+      const homeButton = document.createElement('button'); homeButton.innerText = '🏠 처음으로'; homeButton.className = 'nav-btn home-btn'; homeButton.onclick = restartGame; row1.appendChild(homeButton);
+      /*__PATCH_PREV_NAV__*/
+      const maxBack = (typeof currentMission === 'number') ? Math.max(completedMissionNumber, currentMission - 1) : completedMissionNumber;
+      for (let i = 1; i <= maxBack; i++) {
+        const button = document.createElement('button'); button.innerText = `◀ ${i}번 미션`; button.className = 'nav-btn'; button.onclick = function(){ goToMission(i); };
+        if (i <= 4) row1.appendChild(button); else row2.appendChild(button);
+      }
+      if (currentMission < highestMissionUnlocked + 1 && highestMissionUnlocked > 0 && typeof currentMission === 'number') {
+        const returnButton = document.createElement('button'); returnButton.innerText = '현재 미션으로 돌아가기 ▶'; returnButton.className = 'nav-btn return-btn'; returnButton.onclick = function(){ goToMission(highestMissionUnlocked + 1); };
+        (row2.hasChildNodes() ? row2 : row1).appendChild(returnButton);
+      }
+      navContainer.appendChild(row1); if (row2.hasChildNodes()) navContainer.appendChild(row2);
+    }
+
+    function checkAnswer(missionNumber, correctAnswer, userAnswer = null) {
+        // Ensure next button enables on correct answer
+        
+      if (isChecking) return; if (userAnswer === null) { const el = document.getElementById('answer-' + missionNumber); userAnswer = el ? el.value : ''; }
+      if (!userAnswer) return; isChecking = true; const hintElement = document.getElementById('hint-' + missionNumber); let isCorrect = false;
+      if (missionNumber === 5) { correctAnswer = mission5Answer; }
+      if (missionNumber === 6) { isCorrect = (userAnswer.trim() === '0' || userAnswer.trim() === '0개'); }
+      else { isCorrect = (userAnswer.trim().toUpperCase() === String(correctAnswer).toUpperCase()); }
+      if (isCorrect) {
+        showMessage('정답입니다!', true);
+        highestMissionUnlocked = Math.max(highestMissionUnlocked, missionNumber);
+        const currentMissionCard = document.getElementById('mission-' + missionNumber);
+        if (currentMissionCard) {
+          const interactive = currentMissionCard.querySelectorAll('input, .choice-btn, .submit-btn');
+          interactive.forEach(el => { if (!el.id.startsWith('next-btn-')) el.style.pointerEvents = 'none'; });
+        }
+        if ([4,5,6,2,3].includes(missionNumber)) { const sb = document.getElementById('submit-btn-' + missionNumber); if (sb) sb.classList.add('hidden'); }
+        if (missionNumber === 1) { stopTimer(); const sb1 = document.getElementById('submit-btn-1'); if (sb1) sb1.classList.add('hidden'); const nb1 = document.getElementById('next-btn-1'); if (nb1) nb1.classList.remove('hidden'); setTimeout(showExplanationPage, 2000); }
+        else { const nextButton = document.getElementById('next-btn-' + missionNumber); if (nextButton) nextButton.classList.remove('hidden'); }
+        isChecking = false;
+      } else {
+        showMessage('오답입니다.', false); if (hintElement) hintElement.style.display = 'block'; setTimeout(() => { isChecking = false; }, 1500);
+      }
+    }
+
+    function restartGame() {
+      stopTimer(); if (musicPlayer && typeof musicPlayer.stopVideo === 'function') musicPlayer.stopVideo();
+      highestMissionUnlocked = 0; currentMission = 0; isChecking = false; somaToolInitialized = false;
+      document.querySelectorAll('.mission-card').forEach(section => {
+        section.classList.remove('active-mission');
+        section.querySelectorAll('input, .choice-btn, .submit-btn').forEach(el => { el.style.pointerEvents = 'auto'; if (el.classList.contains('submit-btn')) el.classList.remove('hidden'); });
+      });
+      document.querySelectorAll('[id^="next-btn-"]').forEach(btn => btn.classList.add('hidden'));
+      document.querySelectorAll('input').forEach(input => input.value = '');
+      document.querySelectorAll('.hint').forEach(h => h.style.display = 'none');
+      document.querySelectorAll('[id^="nav-"]').forEach(c => c.innerHTML = '');
+      document.getElementById('intro').classList.add('active-mission');
+    }
+
+    // --- (개정) 카이사르 암호 도구: 바깥=영문, 안쪽=숫자 ---
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const numbers26 = Array.from({ length: 26 }, (_, i) => String(i));
+
+    function createWheelItems(wheelElement, radius, items, className) {
+      wheelElement.innerHTML = '';
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i]; const angle = (i / items.length) * 360;
+        const itemDiv = document.createElement('div'); itemDiv.className = `cipher-wheel-item ${className}`; itemDiv.textContent = item;
+        const x = radius * Math.cos((angle - 90) * Math.PI / 180);
+        const y = radius * Math.sin((angle - 90) * Math.PI / 180);
+        itemDiv.style.transform = `translate(${x}px, ${y}px)`; wheelElement.appendChild(itemDiv);
+      }
+    }
+
+    function createArrows(wheelElement, radius) {
+      wheelElement.innerHTML = '';
+      for (let i = 0; i < 26; i++) {
+        const angle = (i / 26) * 360; const arrowDiv = document.createElement('div'); arrowDiv.className = 'arrow-item'; arrowDiv.textContent = '▲';
+        const x = radius * Math.cos((angle - 90) * Math.PI / 180);
+        const y = radius * Math.sin((angle - 90) * Math.PI / 180);
+        arrowDiv.style.transform = `translate(${x}px, ${y}px) rotate(${angle}deg)`; wheelElement.appendChild(arrowDiv);
+      }
+    }
+
+    function updateWheelsRotation(shift) {
+      const innerWheel = document.getElementById('inner-wheel');
+      const arrowWheel = document.getElementById('arrow-wheel');
+      if (!innerWheel || !arrowWheel) return;
+      const rotationAngle = (shift / 26) * 360; const rotationStyle = `translate(-50%, -50%) rotate(-${rotationAngle}deg)`;
+      innerWheel.style.transform = rotationStyle; arrowWheel.style.transform = rotationStyle;
+    }
+
+    function initializeCaesarTool() {
+      const shiftKey = document.getElementById('shiftKey');
+      const shiftValue = document.getElementById('shiftValue');
+      const outerWheel = document.getElementById('outer-wheel');
+      const innerWheel = document.getElementById('inner-wheel');
+      const arrowWheel = document.getElementById('arrow-wheel');
+      const container = document.getElementById('cipher-wheel-container');
+      if (!container || !shiftKey) return;
+      const containerWidth = container.offsetWidth;
+      const outerRadius = containerWidth / 2 - 11;
+      const innerRadius = (containerWidth * (2/3)) / 2 - 11;
+      const arrowRadius = (outerRadius + innerRadius) / 2;
+      // 바깥: 영문, 안쪽: 숫자(0~25)
+      createWheelItems(outerWheel, outerRadius, alphabet.split(''), 'outer-char');
+      createWheelItems(innerWheel, innerRadius, numbers26, 'inner-num');
+      createArrows(arrowWheel, arrowRadius);
+      updateWheelsRotation(parseInt(shiftKey.value));
+      if (!shiftKey.dataset.listenerAttached) {
+        shiftKey.addEventListener('input', (e) => { const shift = parseInt(e.target.value); if (shiftValue) shiftValue.textContent = shift; updateWheelsRotation(shift); });
+        shiftKey.dataset.listenerAttached = 'true';
+      }
+    }
+
+    // --- 소마큐브 도구 (원본 코드 유지) ---
+    async function initializeSomaTool() {
+      if (somaToolInitialized) return; somaToolInitialized = true;
+      const THREE = await import('three');
+      const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+      let scene, camera, renderer, controls; let raycaster, pointer; let selectedPiece = null; const pieces = [];
+      const snapSynth = new Tone.Synth({ oscillator: { type: 'square' }, envelope: { attack: 0.005, decay: 0.1, sustain: 0.0, release: 0.1 } }).toDestination();
+      let isDragging = false; const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0); const offset = new THREE.Vector3(); const intersection = new THREE.Vector3(); let lastValidPosition = new THREE.Vector3();
+      const container = document.getElementById('soma-tool-container'); if (!container) return; container.innerHTML = '';
+      function init() {
+        scene = new THREE.Scene(); scene.background = new THREE.Color(0xf0f4f8);
+        const aspect = container.clientWidth / container.clientHeight; const frustumSize = 22;
+        camera = new THREE.OrthographicCamera(frustumSize * aspect / -2, frustumSize * aspect / 2, frustumSize / 2, frustumSize / -2, 1, 1000);
+        camera.position.set(12, 12, 12); camera.lookAt(scene.position);
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer.setSize(container.clientWidth, container.clientHeight); renderer.setPixelRatio(window.devicePixelRatio); container.appendChild(renderer.domElement);
+        controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.dampingFactor = 0.05;
+        const ambientLight = new THREE.AmbientLight(0xffffff, 1.2); scene.add(ambientLight); const directionalLight = new THREE.DirectionalLight(0xffffff, 1.8); directionalLight.position.set(10, 15, 10); scene.add(directionalLight);
+        const gridHelper = new THREE.GridHelper(30, 30, 0xdde4eb, 0xdde4eb); scene.add(gridHelper);
+        raycaster = new THREE.Raycaster(); pointer = new THREE.Vector2(); createSomaPieces(); setupUI();
+        window.addEventListener('resize', onWindowResize); renderer.domElement.addEventListener('pointerdown', onPointerDown); renderer.domElement.addEventListener('pointermove', onPointerMove); renderer.domElement.addEventListener('pointerup', onPointerUp);
+        animate();
+      }
+      function createCube(material) { const geometry = new THREE.BoxGeometry(1, 1, 1); const cube = new THREE.Mesh(geometry, material); const edges = new THREE.EdgesGeometry(geometry); const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x333333, linewidth: 2 })); cube.add(line); return cube; }
+      function createSomaPieces() {
+        const pieceDefs = [
+          { name: 'L-Orange', color: 0xffa726, positions: [[0,0,0],[1,0,0],[2,0,0],[0,1,0]] },
+          { name: 'Twisted-Blue', color: 0x42a5f5, positions: [[0,0,0],[1,0,0],[0,1,0],[0,1,1]] },
+          { name: 'Twisted-Red', color: 0xef5350, positions: [[0,0,0],[-1,0,0],[0,1,0],[0,1,1]] },
+          { name: 'V-Gray', color: 0x9e9e9e, positions: [[0,0,0],[1,0,0],[0,1,0]] },
+          { name: 'Chiral-Yellow', color: 0xffeb3b, positions: [[0,0,0],[1,0,0],[0,0,1],[0,1,0]] },
+          { name: 'T-Green', color: 0x8bc34a, positions: [[0,0,0],[-1,0,0],[1,0,0],[0,1,0]] },
+          { name: 'Z-Purple', color: 0xab47bc, positions: [[0,0,0],[1,0,0],[1,1,0],[2,1,0]] }
+        ];
+        const initialPositions = [ {x:-9,z:-3},{x:-3,z:-3},{x:3,z:-3},{x:9,z:-3},{x:-6,z:4},{x:0,z:4},{x:6,z:4} ];
+        pieceDefs.forEach((def,i)=>{ const material = new THREE.MeshLambertMaterial({ color: def.color }); const piece = new THREE.Group(); piece.name = def.name; def.positions.forEach(pos=>{ const cube = createCube(material); cube.position.set(pos[0],pos[1],pos[2]); piece.add(cube); }); piece.position.set(initialPositions[i].x,0.5,initialPositions[i].z); const minY = getPieceMinY(piece); if(minY<0){ piece.position.y -= minY; } piece.position.y = Math.round(piece.position.y - 0.5) + 0.5; piece.userData.initialPosition = piece.position.clone(); piece.userData.initialQuaternion = piece.quaternion.clone(); scene.add(piece); pieces.push(piece); });
+      }
+      function setupUI() {
+        const uiHTML = `
+          <button id="soma-reset-btn" class="soma-control-btn soma-reset-btn">처음으로</button>
+          <div class="soma-all-controls" id="all-controls" style="display:none;">
+            <div class="soma-control-row">
+              <div class="soma-control-group"><div class="soma-control-label">위</div><button id="move-up" class="soma-control-btn">⬆️</button></div>
+              <div class="soma-control-group"><div class="soma-control-label">아래</div><button id="move-down" class="soma-control-btn">⬇️</button></div>
+              <div class="soma-separator"></div>
+              <div class="soma-control-group"><div class="soma-control-label">위아래 회전</div><div class="soma-button-pair"><button class="soma-control-btn" data-axis="x" data-dir="1">🔄</button><button class="soma-control-btn" data-axis="x" data-dir="-1">🔃</button></div></div>
+            </div>
+            <div class="soma-control-row">
+              <div class="soma-control-group"><div class="soma-control-label">좌우 회전</div><div class="soma-button-pair"><button class="soma-control-btn" data-axis="y" data-dir="1">🔄</button><button class="soma-control-btn" data-axis="y" data-dir="-1">🔃</button></div></div>
+              <div class="soma-separator"></div>
+              <div class="soma-control-group"><div class="soma-control-label">앞뒤 회전</div><div class="soma-button-pair"><button class="soma-control-btn" data-axis="z" data-dir="1">🔄</button><button class="soma-control-btn" data-axis="z" data-dir="-1">🔃</button></div></div>
+            </div>
+          </div>`;
+        container.insertAdjacentHTML('beforeend', uiHTML);
+        container.querySelector('#move-up').addEventListener('click', () => tryMove('y', 1));
+        container.querySelector('#move-down').addEventListener('click', () => tryMove('y', -1));
+        container.querySelector('#soma-reset-btn').addEventListener('click', resetPieces);
+        container.querySelectorAll('.soma-all-controls .soma-control-btn[data-axis]').forEach(btn => {
+          btn.addEventListener('click', (e) => { e.stopPropagation(); const axis = btn.dataset.axis; const dir = parseInt(btn.dataset.dir); tryRotate(axis, dir); });
+        });
+      }
+      function resetPieces(){ pieces.forEach(p=>{ p.position.copy(p.userData.initialPosition); p.quaternion.copy(p.userData.initialQuaternion); }); selectPiece(null); }
+      function getPieceOccupiedCells(piece){ const cells = new Set(); piece.children.forEach(cube=>{ const wp=new THREE.Vector3(); cube.getWorldPosition(wp); const cell=`${Math.round(wp.x)},${Math.round(wp.y-0.5)},${Math.round(wp.z)}`; cells.add(cell); }); return cells; }
+      function checkCollision(targetPiece){ const targetCells = getPieceOccupiedCells(targetPiece); for (const cell of targetCells){ const y=parseInt(cell.split(',')[1]); if (y<0) return true; } const others = pieces.filter(p=>p!==targetPiece); for (const other of others){ const otherCells=getPieceOccupiedCells(other); for (const cell of targetCells){ if (otherCells.has(cell)) return true; } } return false; }
+      function tryMove(axis,dir){ if(!selectedPiece) return; const oldPos=selectedPiece.position.clone(); selectedPiece.position[axis]+=dir; if(checkCollision(selectedPiece)){ selectedPiece.position.copy(oldPos);} else { snapPiece(true);} }
+      function tryRotate(axis,dir){ if(!selectedPiece) return; const oldPos=selectedPiece.position.clone(); const oldQuat=selectedPiece.quaternion.clone(); const oldMinY=getPieceMinY(selectedPiece); const rotAxis=new THREE.Vector3(); rotAxis[axis]=1; selectedPiece.rotateOnWorldAxis(rotAxis,(Math.PI/2)*dir); const newMinY=getPieceMinY(selectedPiece); const verticalShift=oldMinY-newMinY; const candidate=new THREE.Vector3(oldPos.x, selectedPiece.position.y+verticalShift, oldPos.z); candidate.y=Math.round(candidate.y-0.5)+0.5; selectedPiece.position.copy(candidate); if(checkCollision(selectedPiece)){ selectedPiece.position.copy(oldPos); selectedPiece.quaternion.copy(oldQuat);} else { snapPiece(true);} }
+      function getPieceMinY(piece){ let minY=Infinity; piece.updateWorldMatrix(true,false); piece.children.forEach(c=>{ const wp=new THREE.Vector3(); c.getWorldPosition(wp); minY=Math.min(minY, wp.y-0.5); }); return minY; }
+      function selectPiece(piece){ if(selectedPiece){ selectedPiece.children.forEach(ch=>{ if(ch.isMesh){ ch.material.color.set(selectedPiece.userData.originalColor);} }); }
+        selectedPiece=piece; const allControls=container.querySelector('#all-controls'); if(selectedPiece){ selectedPiece.userData.originalColor=selectedPiece.children[0].material.color.getHex(); selectedPiece.children.forEach(ch=>{ if(ch.isMesh){ ch.material.color.set(0xffff00);} }); allControls.style.display='flex'; } else { allControls.style.display='none'; } }
+      function snapPiece(playSound){ if(!selectedPiece) return; selectedPiece.position.x=Math.round(selectedPiece.position.x); selectedPiece.position.y=Math.round(selectedPiece.position.y-0.5)+0.5; selectedPiece.position.z=Math.round(selectedPiece.position.z); if(playSound && Tone.context.state==='running') snapSynth.triggerAttackRelease('C5','8n'); }
+      function onWindowResize(){ const aspect=container.clientWidth/container.clientHeight; const frustumSize=22; camera.left=frustumSize*aspect/-2; camera.right=frustumSize*aspect/2; camera.top=frustumSize/2; camera.bottom=frustumSize/-2; camera.updateProjectionMatrix(); renderer.setSize(container.clientWidth, container.clientHeight); }
+      function onPointerDown(event){ const rect=renderer.domElement.getBoundingClientRect(); pointer.x=((event.clientX-rect.left)/rect.width)*2-1; pointer.y=-((event.clientY-rect.top)/rect.height)*2+1; raycaster.setFromCamera(pointer,camera); const intersects=raycaster.intersectObjects(pieces,true); if(intersects.length>0){ let object=intersects[0].object; while(object.parent && !pieces.includes(object)){ object=object.parent; } const piece=object; if(piece && pieces.includes(piece)){ selectPiece(piece); controls.enabled=false; isDragging=true; lastValidPosition.copy(piece.position); if(raycaster.ray.intersectPlane(dragPlane, intersection)){ offset.copy(intersection).sub(piece.position); } } } else { selectPiece(null); } }
+      function onPointerMove(event){ if(!isDragging || !selectedPiece) return; const rect=renderer.domElement.getBoundingClientRect(); pointer.x=((event.clientX-rect.left)/rect.width)*2-1; pointer.y=-((event.clientY-rect.top)/rect.height)*2+1; raycaster.setFromCamera(pointer,camera); if(raycaster.ray.intersectPlane(dragPlane,intersection)){ const candidate=intersection.clone().sub(offset); selectedPiece.position.copy(candidate); } }
+      function onPointerUp(){ if(isDragging && selectedPiece){ snapPiece(false); if(checkCollision(selectedPiece)){ selectedPiece.position.copy(lastValidPosition);} snapPiece(true);} isDragging=false; controls.enabled=true; }
+      function animate(){ requestAnimationFrame(animate); controls.update(); renderer.render(scene,camera); }
+      init();
+    }
+
+    window.onload = function(){ setViewportHeight(); restartGame(); window.addEventListener('resize', ()=>{ setViewportHeight(); if(currentMission===5){ initializeCaesarTool(); } }); };
+    function setViewportHeight(){ let vh = window.innerHeight * 0.01; document.documentElement.style.setProperty('--vh', `${vh}px`); }
+  </script>
+<script>
+   (function(){
+  // Build glyph for any tally value: 1..9, 10..90 (by tens)
+  function makeGlyphByValue(val){
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS,'svg');
+    svg.setAttribute('viewBox','0 0 100 100'); svg.setAttribute('width','72'); svg.setAttribute('height','72');
+    const rect = document.createElementNS(svgNS,'rect');
+    rect.setAttribute('x','5'); rect.setAttribute('y','5'); rect.setAttribute('width','90'); rect.setAttribute('height','90');
+    rect.setAttribute('rx','8'); rect.setAttribute('ry','8');
+    rect.setAttribute('fill','#ffffff'); rect.setAttribute('stroke','#94a3b8'); rect.setAttribute('stroke-width','3');
+    svg.appendChild(rect);
+    const beige = '#d6caa2';
+
+    function addRect(x,y,w,h){ const r = document.createElementNS(svgNS,'rect'); r.setAttribute('x',x); r.setAttribute('y',y); r.setAttribute('width',w); r.setAttribute('height',h); r.setAttribute('fill', beige); svg.appendChild(r); }
+
+    if (val >= 1 && val <= 9){
+      if (val <= 5){
+        if (val < 5){
+          // N vertical bars
+
+        const startX = 32, gap = 9, h = 50, y = 25;
+        for (let i=0; i<val; i++){ addRect(startX + i*gap, y, 6, h); }
+      
+        } else {
+          // 5: single horizontal bar (보기 기준)
+          addRect(20, 45, 60, 6);
+        }
+      } else {
+        // 6~9: top bar + (val-5) vertical bars
+        addRect(20, 25, 60, 6); // top bar
+        const count = val - 5;
+        const startX = 50 - Math.floor((count-1)/2)*10; // center the verticals
+        for (let i=0; i<count; i++){ addRect(startX + i*10, 31, 6, 44); }
+      }
+    } else if (val % 10 === 0 && val >= 10 && val <= 90){
+      const tens = val / 10;
+      if (tens <= 5){
+        // 10~50: horizontal bars
+        const startY = 28, gap = 12, w = 56, x = 22;
+        for (let i=0; i<tens; i++){ addRect(x, startY + i*gap, w, 6); }
+      } else {
+        // 60~90: a short vertical indicator + (tens-5) horizontal bars
+        const hs = tens - 5; // 1..4
+        const startY = 40, gap = 12, w = 56, x = 22;
+        for (let i=0; i<hs; i++){ addRect(x, startY + i*gap, w, 6); }
+        // short vertical "marker" above right side
+        addRect(70, 22, 6, 14);
+      }
+    }
+    return svg;
+  }
+
+  function createToken(val){
+    const token = document.createElement('div');
+    token.className = 'tally-token cursor-move select-none';
+    token.draggable = true;
+    token.dataset.value = String(val);
+    const box = document.createElement('div');
+    box.className = 'w-24 h-24 rounded-lg border border-gray-300 bg-white flex items-center justify-center';
+    box.appendChild(makeGlyphByValue(val));
+    token.appendChild(box);
+    token.addEventListener('dragstart', (e)=>{
+      e.dataTransfer.setData('text/plain', JSON.stringify({value: val}));
+    });
+    return token;
+  }
+
+  function fillRandomPalette(){
+    const palette = document.getElementById('palette-wrap'); if(!palette) return;
+    palette.innerHTML = '';
+    const domain = [];
+    for (let i=1;i<=9;i++) domain.push(i);
+    for (let t=10;t<=90;t+=10) domain.push(t);
+
+    function pickN(arr, n){
+      const pool = arr.slice();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, n);
+    }
+
+    // Always include 1 and 40
+    const must = [1, 40];
+    const restDomain = domain.filter(v => !must.includes(v));
+    const random6 = pickN(restDomain, 6);
+    const final8 = must.concat(random6);
+
+    // Shuffle final placement
+    const shuffled = pickN(final8, final8.length);
+    shuffled.forEach(v => palette.appendChild(createToken(v)));
+  }
+
+  function initM2Drag(){
+    const container = document.getElementById('mission-2'); if(!container) return;
+    const slots = Array.from(container.querySelectorAll('.drop-slot'));
+    slots.forEach(slot=>{
+      slot.addEventListener('dragover', (e)=>{ e.preventDefault(); });
+      slot.addEventListener('drop', (e)=>{
+        e.preventDefault();
+        try{
+          const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+          const val = parseInt(data.value, 10);
+          slot.innerHTML=''; slot.classList.add('filled');
+          slot.dataset.value = String(val);
+          slot.appendChild(makeGlyphByValue(val));
+          checkSolved();
+        }catch(err){}
+      });
+    });
+
+    function checkSolved(){
+      if(slots.every(s=>s.dataset.value)){
+        const v1 = parseInt(slots[0].dataset.value,10);
+        const v2 = parseInt(slots[1].dataset.value,10);
+        const ok = (v1===40 && v2===1);
+        if(typeof showMessage==='function') showMessage(ok ? '정답입니다!' : '다시 시도해 보세요.', ok);
+        const nextBtn = document.getElementById('next-btn-2');
+        if(nextBtn){ if(ok) nextBtn.classList.remove('hidden'); else nextBtn.classList.add('hidden'); }
+      }
+    }
+
+    fillRandomPalette();
+  }
+
+  // Hook into nav and initialize
+  const origGoToMission = window.goToMission;
+  window.goToMission = function(n){ origGoToMission(n); if(n===2){ setTimeout(initM2Drag, 50); } };
+  if(document.getElementById('mission-2').classList.contains('active-mission')){ setTimeout(initM2Drag, 100); }
+})();
+  </script>
+
+<script>
+// === Override: makeGlyphByValue to match '보기' exactly ===
+(function(){
+  function makeGlyphByValue(val){
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS,'svg');
+    svg.setAttribute('viewBox','0 0 100 100'); svg.setAttribute('width','72'); svg.setAttribute('height','72');
+    const rect = document.createElementNS(svgNS,'rect');
+    rect.setAttribute('x','5'); rect.setAttribute('y','5'); rect.setAttribute('width','90'); rect.setAttribute('height','90');
+    rect.setAttribute('rx','8'); rect.setAttribute('ry','8');
+    rect.setAttribute('fill','#ffffff'); rect.setAttribute('stroke','#94a3b8'); rect.setAttribute('stroke-width','3');
+    svg.appendChild(rect);
+    const beige = '#d6caa2';
+    function addRect(x,y,w,h){ const r = document.createElementNS(svgNS,'rect'); r.setAttribute('x',x); r.setAttribute('y',y); r.setAttribute('width',w); r.setAttribute('height',h); r.setAttribute('fill',beige); svg.appendChild(r); }
+
+    if (val >= 1 && val <= 9){
+      if (val <= 5){
+        if (val < 5){
+          // Units 1~4: vertical bars at x = 20,32,44,56,68; y=25,h=50
+          const xs = [20,32,44,56,68]; const y = 25, w = 6, h = 50;
+          for (let i=0; i<val; i++){ addRect(xs[i], y, w, h); }
+        } else {
+          // 5: single horizontal bar (보기 기준)
+          addRect(20, 45, 60, 6);
+        }
+      } else {
+        // 6~9: top bar + centered vertical bars (T-계열)
+        addRect(20, 25, 60, 6); // top bar
+        const maps = { 1:[50], 2:[44,56], 3:[38,50,62], 4:[32,44,56,68] };
+        const ys = 31, vw = 6, vh = 44;
+        (maps[val - 5] || []).forEach(x => addRect(x, ys, vw, vh));
+      }
+    } else if (val % 10 === 0 && val >= 10 && val <= 90){
+      const tens = val / 10;
+      function horizYs(n){
+        const base = 45; const out = [];
+        if (n % 2 === 1){
+          out.push(base);
+          for (let k=1; k<=Math.floor(n/2); k++){ out.unshift(base-10*k); out.push(base+10*k); }
+        } else {
+          for (let k=1; k<=n/2; k++){ out.unshift(base-10*k); out.push(base+10*k); }
+        }
+        return out;
+      }
+      if (tens <= 5){
+        // 10~50: horizontal bars only (보기와 동일 위치)
+        horizYs(tens).forEach(y => addRect(20, y, 60, 6));
+      } else {
+        // 60~90: short vertical marker + (tens-5) horizontal bars (보기 스타일)
+        const hs = tens - 5; 
+        horizYs(hs).forEach(y => addRect(20, y, 60, 6));
+        addRect(70, 22, 6, 14);
+      }
+    }
+    return svg;
+  }
+  // Override global symbol
+  window.makeGlyphByValue = makeGlyphByValue;
+
+  // If palette exists, refresh it to redraw tokens with new glyphs
+  try {
+    const palette = document.getElementById('palette-wrap');
+    if (palette && typeof fillRandomPalette === 'function'){
+      palette.innerHTML = '';
+      fillRandomPalette();
+    }
+  } catch(e){}
+})();
+</script>
+
+<!-- M5 Fix Method 5: DOM Range between labels -->
+<script>(function(){
+  "use strict";
+  function findTextNode(el, needle){
+    var w=document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    while(w.nextNode()){
+      var n=w.currentNode;
+      if ((n.nodeValue||"").indexOf(needle)!==-1) return n;
+    }
+    return null;
+  }
+  function run(){
+    var root=document.getElementById("mission-5")||document.querySelector('[data-mission="5"], .mission-5, section[id*="mission-5"]');
+    if(!root) return;
+    var ex=null, list=root.querySelectorAll("*");
+    for (var i=0;i<list.length;i++){ var t=list[i].textContent||""; if(/예시/.test(t)&&/암호문/.test(t)&&/정답/.test(t)){ex=list[i];break;}}
+    if(!ex) return;
+    var a=findTextNode(ex,"암호문"); var b=findTextNode(ex,"정답");
+    if(!a || !b) return;
+    var r=document.createRange(); r.setStart(a, (a.nodeValue||"").indexOf("암호문")+"암호문".length); r.setEnd(b, (b.nodeValue||"").indexOf("정답"));
+    // collect text nodes in range
+    var frag=r.cloneContents();
+    var txts=[], w=document.createTreeWalker(frag, NodeFilter.SHOW_TEXT, null);
+    while(w.nextNode()) txts.push(w.currentNode);
+    var vals=[15,3,22,10], i=0;
+    for (var k=0;k<txts.length && i<4;k++){
+      txts[k].nodeValue = (txts[k].nodeValue||"").replace(/(\d{1,2})/g, function(m){
+        if(i<4){ return String(vals[i++]); }
+        return m;
+      });
+    }
+    // replace the range with updated fragment
+    r.deleteContents();
+    var container=document.createElement("span"); container.appendChild(frag);
+    var nodes=Array.from(container.childNodes);
+    for (var n=0;n<nodes.length;n++) r.insertNode(nodes[n]);
+  }
+  document.addEventListener("DOMContentLoaded", function(){ try{run();}catch(e){console.warn("M5 Method5 failed",e);} 
+(function(){
+  "use strict";
+  function idx(ch){ var c = ch.toUpperCase().charCodeAt(0); return (c>=65 && c<=90)? (c-65) : null; }
+  function expected(word, key){ var out=[]; for (var i=0;i<word.length;i++){ var k=idx(word[i]); if(k!==null) out.push((k+key)%26); } return out; }
+  function readFourNums(el){
+    // Read the first 4 numeric tokens after the label '암호문'
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_ALL, null);
+    var after=false, arr=[];
+    while (walker.nextNode()){
+      var n=walker.currentNode;
+      if (!after){
+        var txt=(n.nodeType===3)?n.nodeValue:(n.textContent||"");
+        if (txt && txt.indexOf("암호문")!==-1){ after=true; }
+        continue;
+      }
+      if (n.nodeType===3){
+        var m=(n.nodeValue||"").match(/\d{1,2}/g);
+        if (m){ for (var i=0;i<m.length && arr.length<4;i++){ arr.push(parseInt(m[i],10)); } }
+      } else if (n.nodeType===1 && n.childElementCount===0){
+        var tt=(n.textContent||"").trim(); if (/^\d{1,2}$/.test(tt) && arr.length<4){ arr.push(parseInt(tt,10)); }
+      }
+      if (arr.length>=4) break;
+    }
+    return arr;
+  }
+  function verify(){
+    var root = document.getElementById("mission-5") || document.querySelector('[data-mission="5"], .mission-5, section[id*="mission-5"]');
+    if (!root) { console.log("[M5 Verify] no mission-5 root"); return; }
+    // find example container
+    var ex=null, nodes=root.querySelectorAll("*");
+    for (var i=0;i<nodes.length;i++){ var t=nodes[i].textContent||""; if (/예시/.test(t) && /암호문/.test(t) && /정답/.test(t)){ ex=nodes[i]; break; } }
+    if (!ex) { console.log("[M5 Verify] no example block"); return; }
+    var arr=readFourNums(ex);
+    var wordMatch=(ex.textContent||"").match(/정답\s+([A-Z]+)/);
+    var word=wordMatch?wordMatch[1]:"MATH"; // fallback
+    var exp=expected(word,3);
+    var ok=(arr.length===4 && exp.length>=4 && arr[0]===15 && arr[1]===3 && arr[2]===22 && arr[3]===10);
+    console.log("[M5 Verify]", {given:arr, word:word, key:3, expected:exp.slice(0,4), ok:ok});
+  }
+  // run three times
+  setTimeout(verify, 0);
+  setTimeout(verify, 50);
+  setTimeout(verify, 100);
+  window._m5_verify = verify;
+})();
+ });
+})();</script>
+</body>
+</html>
